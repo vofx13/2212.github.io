@@ -160,19 +160,12 @@ h1, h2, h3 {
 }
 
 .landing-dates {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--red-dark);
-    margin-bottom: 18px;
-}
-
-.landing-rule {
-    height: 2px;
-    width: 72px;
-    background-color: var(--red);
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
 .landing-lead {
@@ -239,9 +232,9 @@ h1, h2, h3 {
 }
 
 .index-header {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.01em;
     color: var(--red-dark);
     padding-bottom: 10px;
     margin-bottom: 10px;
@@ -713,9 +706,9 @@ h1, h2, h3 {
 }
 
 .slip-code {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.01em;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -826,7 +819,7 @@ h1, h2, h3 {
     line-height: 1.5;
 }
 
-/* ==================== DOSSIER DETAIL MODAL ==================== */
+/* ==================== DOSSIER DETAIL MODAL (ANIMATED PAPER UNFOLD) ==================== */
 .dossier-modal {
     position: fixed;
     inset: 0;
@@ -835,12 +828,16 @@ h1, h2, h3 {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background-color: rgba(30, 36, 32, 0.72);
-    backdrop-filter: blur(4px);
+    background-color: rgba(20, 24, 21, 0.8);
+    animation: backdropFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .dossier-modal[hidden] {
     display: none;
+}
+
+.dossier-modal.is-closing {
+    animation: backdropFadeOut 0.2s ease forwards;
 }
 
 .dossier-sheet {
@@ -851,6 +848,75 @@ h1, h2, h3 {
     border: 2px solid var(--ink);
     padding: 28px 32px;
     box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.55);
+    transform-origin: 50% 60%;
+    animation: dossierSheetIn 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dossier-modal.is-closing .dossier-sheet {
+    animation: dossierSheetOut 0.2s ease forwards;
+}
+
+@keyframes backdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes backdropFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes dossierSheetIn {
+    0% {
+        opacity: 0;
+        transform: translateY(26px) scale(0.965);
+        clip-path: inset(0 0 8% 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes dossierSheetOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(14px) scale(0.975);
+    }
+}
+
+.dossier-modal.is-animating-content .dossier-print {
+    animation: paperItemIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.dossier-modal.is-animating-content .dossier-place,
+.dossier-modal.is-animating-content .dossier-title {
+    animation: paperItemIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.dossier-modal.is-animating-content .dossier-summary,
+.dossier-modal.is-animating-content .dossier-facts {
+    animation: paperItemIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.dossier-modal.is-animating-content .dossier-quote {
+    animation: paperItemIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+@keyframes paperItemIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .dossier-top {
@@ -871,9 +937,9 @@ h1, h2, h3 {
 }
 
 .dossier-code {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.01em;
     color: var(--ink-muted);
 }
 
@@ -1258,10 +1324,16 @@ h1, h2, h3 {
     justify-content: center;
     padding: 20px;
     background-color: rgba(14, 12, 10, 0.85);
+    perspective: 1400px;
+    animation: backdropFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tactical-dossier-overlay[hidden] {
     display: none;
+}
+
+.tactical-dossier-overlay.is-closing {
+    animation: backdropFadeOut 0.2s ease forwards;
 }
 
 .tactical-overlay-wrap {
@@ -1271,21 +1343,41 @@ h1, h2, h3 {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    animation: spreadFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: 50% 62%;
+    animation: tacticalFolioOpen 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tactical-dossier-overlay.is-closing .tactical-overlay-wrap {
+    animation: tacticalFolioClose 0.2s ease forwards;
+}
+
+@keyframes tacticalFolioOpen {
+    0% {
+        opacity: 0;
+        transform: translateY(28px) rotateX(10deg) scale(0.93);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0deg) scale(1);
+    }
+}
+
+@keyframes tacticalFolioClose {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+    }
 }
 
 .tactical-overlay-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 12px;
-}
-
-.tactical-overlay-label {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: var(--paper-slip);
 }
 
 .icon-btn-light {
