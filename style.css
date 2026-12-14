@@ -1,0 +1,1542 @@
+/* ============================================================
+   BẢN ĐỒ HÀNH QUÂN 22/12 — TOPOGRAPHIC MAP & LANDING SYSTEM
+   ============================================================ */
+
+:root {
+    --paper: #D8DBBF;
+    --paper-slip: #EFECE1;
+    --paper-edge: #B6B89D;
+    --sea: #B8CBD6;
+    --sea-line: #6E8FA3;
+    --contour: #9A6B3F;
+    --ink: #1E2420;
+    --ink-muted: #454E45;
+    --red: #C1272D;
+    --red-dark: #8F1B20;
+    --font-map: "Archivo", system-ui, -apple-system, sans-serif;
+    --font-serif: "Spectral", Georgia, serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-map);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    line-height: 1.55;
+}
+
+/* Browser Surface Theming */
+::selection {
+    background-color: var(--red);
+    color: var(--paper-slip);
+}
+
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #8B8F78;
+    border: 2px solid var(--paper);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
+    margin: 0;
+}
+
+/* Top Route Progress Hairline */
+.route-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background-color: var(--red);
+    z-index: 90;
+    pointer-events: none;
+}
+
+/* ==================== PHẦN 1: MÀN HÌNH MỞ ĐẦU (LANDING HERO) ==================== */
+.landing-hero {
+    position: relative;
+    z-index: 40;
+    min-height: 100svh;
+    background-color: var(--paper);
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    box-shadow: 0 24px 60px -20px rgba(30, 36, 32, 0.35);
+}
+
+.landing-neatline {
+    position: absolute;
+    inset: 14px;
+    border: 1.5px solid rgba(30, 36, 32, 0.45);
+    outline: 1px solid rgba(30, 36, 32, 0.22);
+    outline-offset: -5px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.landing-topo-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.landing-inner {
+    position: relative;
+    z-index: 2;
+    width: min(1240px, 100%);
+    margin: 0 auto;
+    padding: 48px clamp(28px, 5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+}
+
+.landing-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(30, 36, 32, 0.28);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.landing-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(28px, 4.5vw, 64px);
+    align-items: center;
+}
+
+.landing-title {
+    font-family: var(--font-map);
+    font-size: clamp(2.5rem, 5vw, 4.35rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 16px;
+}
+
+.landing-dates {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: var(--red-dark);
+    margin-bottom: 18px;
+}
+
+.landing-rule {
+    height: 2px;
+    width: 72px;
+    background-color: var(--red);
+    margin-bottom: 20px;
+}
+
+.landing-lead {
+    margin: 0 0 28px;
+    max-width: 56ch;
+    font-size: clamp(15.5px, 1.3vw, 17.5px);
+    color: var(--ink);
+    line-height: 1.65;
+}
+
+.landing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--red);
+    color: var(--paper-slip);
+    text-decoration: none;
+    border: 1px solid var(--red-dark);
+    padding: 13px 22px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: var(--red-dark);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background-color: var(--paper-slip);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 13px 18px;
+    font-family: var(--font-map);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+    background-color: #E3DFCF;
+}
+
+/* 5-Stage Index Frame on Landing Hero */
+.landing-index {
+    background-color: var(--paper-slip);
+    border: 2px solid var(--ink);
+    padding: 6px;
+    box-shadow: 0 20px 44px -16px rgba(30, 36, 32, 0.26);
+}
+
+.index-frame {
+    border: 1px solid rgba(30, 36, 32, 0.5);
+    padding: 20px 22px;
+}
+
+.index-header {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--red-dark);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--paper-edge);
+}
+
+.index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.index-link {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 9px 10px;
+    display: grid;
+    grid-template-columns: 98px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    font-family: var(--font-map);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.index-link:hover {
+    background-color: #E4E0D1;
+    border-color: var(--paper-edge);
+}
+
+.index-year {
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--red-dark);
+}
+
+.index-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+}
+
+.landing-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(30, 36, 32, 0.28);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==================== PHẦN 2: KHU VỰC BẢN ĐỒ HÀNH QUÂN ==================== */
+.map-exhibit-section {
+    position: relative;
+    z-index: 10;
+}
+
+.map-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    background-color: var(--sea);
+}
+
+.paper-contour-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: multiply;
+    opacity: 0.24;
+}
+
+.map-camera {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: clamp(0.5rem, 2.5vw, 2.5rem);
+    will-change: transform;
+    transform-origin: 66% 50%;
+    z-index: 2;
+}
+
+.battle-map-svg {
+    height: 98vh;
+    width: auto;
+    max-width: none;
+    overflow: visible;
+    user-select: none;
+}
+
+.map-neatline {
+    position: absolute;
+    inset: 12px;
+    border: 1.5px solid rgba(30, 36, 32, 0.45);
+    outline: 1px solid rgba(30, 36, 32, 0.22);
+    outline-offset: -5px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* SVG Map Typography */
+.map-sea-title {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 21px;
+    letter-spacing: 0.28em;
+    fill: #47687C;
+    opacity: 0.72;
+}
+
+.map-hydro-label {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 11.5px;
+    fill: #2E4B5C;
+}
+
+.map-sub-label {
+    font-family: var(--font-map);
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: #2E4B5C;
+    opacity: 0.85;
+}
+
+.map-depth-label {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 9px;
+    fill: #517185;
+}
+
+.graticule-line {
+    stroke: rgba(30, 36, 32, 0.16);
+    stroke-width: 0.65;
+}
+
+.graticule-text {
+    font-family: var(--font-map);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    fill: rgba(30, 36, 32, 0.62);
+}
+
+/* Map Pins & Pennants */
+.map-pin {
+    cursor: pointer;
+    outline: none;
+}
+
+.map-pin .pin-pulse {
+    opacity: 0;
+    transform-origin: 0 0;
+}
+
+.map-pin.is-pulsing .pin-pulse,
+.map-pin.is-active .pin-pulse {
+    opacity: 0.85;
+    animation: pinPulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.map-pin.is-active .pin-core {
+    r: 6.5;
+    fill: var(--red);
+}
+
+.map-pin .pin-year {
+    font-family: var(--font-map);
+    font-weight: 800;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    fill: var(--red-dark);
+    paint-order: stroke;
+    stroke: var(--paper-slip);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.map-pin .pin-city {
+    font-family: var(--font-map);
+    font-weight: 700;
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--paper-slip);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+}
+
+@keyframes pinPulse {
+    0% { transform: scale(0.45); opacity: 0.9; }
+    100% { transform: scale(2.1); opacity: 0; }
+}
+
+.border-arcs {
+    transition: opacity 0.6s ease;
+}
+
+.border-arcs.is-visible {
+    opacity: 0.9;
+}
+
+/* ==================== ODOMETER STAMP (CHỈ HIỆN KHI VÀO BẢN ĐỒ) ==================== */
+.odometer-stamp {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 30;
+    background-color: var(--paper-slip);
+    border: 1.5px solid var(--ink);
+    outline: 1px solid rgba(30, 36, 32, 0.28);
+    outline-offset: -4px;
+    padding: 12px 16px;
+    min-width: 235px;
+    box-shadow: 0 12px 28px -10px rgba(30, 36, 32, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.odometer-stamp.is-in-map {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.odometer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+}
+
+.odometer-step {
+    color: var(--red-dark);
+}
+
+.odometer-year {
+    font-family: var(--font-map);
+    font-size: clamp(1.75rem, 2.7vw, 2.35rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+    margin: 4px 0 0;
+}
+
+.odometer-stops {
+    display: flex;
+    gap: 4px;
+    border-top: 1px solid var(--paper-edge);
+    padding-top: 8px;
+}
+
+.stop-btn {
+    flex: 1;
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 4px 4px;
+    font-family: var(--font-map);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.stop-btn:hover {
+    color: var(--ink);
+    border-color: var(--paper-edge);
+}
+
+.stop-btn.is-active {
+    background-color: var(--red);
+    color: var(--paper-slip);
+    border-color: var(--red-dark);
+}
+
+/* ==================== BOTTOM LEGEND & ATTRACT TOGGLE ==================== */
+.map-footer-bar {
+    position: fixed;
+    bottom: 22px;
+    left: 24px;
+    right: 24px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.map-footer-bar.is-in-map {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.legend-box {
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background-color: rgba(239, 236, 225, 0.94);
+    border: 1px solid var(--ink);
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: 0 8px 20px -8px rgba(30, 36, 32, 0.25);
+}
+
+.map-footer-bar.is-in-map .legend-box,
+.map-footer-bar.is-in-map .attract-toggle {
+    pointer-events: auto;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.scale-bar {
+    display: inline-flex;
+    width: 44px;
+    height: 6px;
+    border: 1px solid var(--ink);
+}
+
+.scale-bar span:first-child {
+    flex: 1;
+    background-color: var(--ink);
+}
+
+.scale-bar span:last-child {
+    flex: 1;
+    background-color: var(--paper-slip);
+}
+
+.attract-toggle {
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--ink);
+    color: var(--paper-slip);
+    border: 1px solid var(--ink);
+    padding: 8px 14px;
+    font-family: var(--font-map);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -8px rgba(30, 36, 32, 0.35);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.attract-toggle:hover {
+    background-color: #2E3630;
+}
+
+.attract-toggle[aria-pressed="false"] {
+    background-color: var(--paper-slip);
+    color: var(--ink);
+}
+
+.attract-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--red);
+}
+
+.attract-toggle[aria-pressed="true"] .attract-dot {
+    animation: blinkDot 1.6s ease-in-out infinite;
+}
+
+.attract-toggle[aria-pressed="false"] .attract-dot {
+    background-color: var(--ink-muted);
+}
+
+@keyframes blinkDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+/* ==================== SCROLL STORY COLUMN (5 PHIẾU MỐC) ==================== */
+.story-column {
+    position: relative;
+    z-index: 15;
+    width: min(460px, 40vw);
+    margin-left: clamp(20px, 3.2vw, 48px);
+    padding-top: 32px;
+    padding-bottom: 160px;
+    pointer-events: none;
+}
+
+.story-step {
+    min-height: 96vh;
+    display: flex;
+    align-items: center;
+    padding: 64px 0;
+}
+
+.story-step > * {
+    pointer-events: auto;
+}
+
+.note-slip {
+    width: 100%;
+    background-color: var(--paper-slip);
+    border: 1.5px solid var(--ink);
+    padding: 24px 26px;
+    box-shadow: 0 18px 40px -14px rgba(30, 36, 32, 0.3);
+    opacity: 0.72;
+    transform: translateY(14px);
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.3s;
+}
+
+.story-step.is-active .note-slip {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: var(--red-dark);
+}
+
+.slip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--paper-edge);
+}
+
+.slip-code {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.slip-date {
+    font-size: 17.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--red-dark);
+    white-space: nowrap;
+}
+
+.slip-title {
+    font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.22;
+    color: var(--ink);
+    margin-bottom: 12px;
+}
+
+.slip-text {
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+.slip-text em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 600;
+}
+
+.slip-figure {
+    margin: 14px 0 16px;
+    border: 1px solid var(--paper-edge);
+    background-color: #E4E1D3;
+    padding: 6px;
+}
+
+.slip-figure img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.slip-figure figcaption {
+    margin-top: 6px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+}
+
+.slip-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--paper-edge);
+}
+
+.btn-slip-detail {
+    background-color: var(--ink);
+    color: var(--paper-slip);
+    border: 1px solid var(--ink);
+    padding: 8px 14px;
+    font-family: var(--font-map);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-slip-detail:hover {
+    background-color: var(--red);
+    border-color: var(--red-dark);
+}
+
+.slip-fact {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.story-colophon {
+    pointer-events: auto;
+    background-color: rgba(239, 236, 225, 0.94);
+    border: 1px solid var(--ink);
+    padding: 18px 22px;
+    margin-bottom: 32px;
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.colophon-line {
+    margin: 0 0 6px;
+}
+
+.colophon-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+}
+
+/* ==================== DOSSIER DETAIL MODAL ==================== */
+.dossier-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(30, 36, 32, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.dossier-modal[hidden] {
+    display: none;
+}
+
+.dossier-sheet {
+    width: min(920px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: var(--paper-slip);
+    border: 2px solid var(--ink);
+    padding: 28px 32px;
+    box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.55);
+}
+
+.dossier-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1.5px solid var(--ink);
+}
+
+.dossier-id {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dossier-code {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+}
+
+.dossier-date {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--red-dark);
+}
+
+.dossier-nav {
+    display: flex;
+    gap: 6px;
+}
+
+.icon-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.icon-btn:hover {
+    background-color: var(--ink);
+    color: var(--paper-slip);
+}
+
+.icon-btn-close:hover {
+    background-color: var(--red);
+    border-color: var(--red-dark);
+}
+
+.dossier-body {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 26px;
+    align-items: start;
+}
+
+.dossier-print {
+    margin: 0;
+    border: 1px solid var(--paper-edge);
+    background-color: #E4E1D3;
+    padding: 8px;
+}
+
+.dossier-print img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.dossier-print figcaption {
+    margin-top: 8px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+.dossier-place {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--red-dark);
+    margin-bottom: 6px;
+}
+
+.dossier-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.18;
+    color: var(--ink);
+    margin-bottom: 14px;
+}
+
+.dossier-summary {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.62;
+}
+
+.dossier-facts {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+}
+
+.dossier-facts li {
+    margin-bottom: 6px;
+}
+
+.dossier-quote {
+    margin: 0;
+    padding: 12px 16px;
+    background-color: #E6E3D5;
+    border: 1px solid var(--paper-edge);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.55;
+}
+
+/* ==================== RESPONSIVE: MOBILE & TABLET ==================== */
+@media (max-width: 960px) {
+    .landing-neatline {
+        inset: 8px;
+    }
+
+    .landing-inner {
+        padding: 28px 20px;
+        gap: 24px;
+    }
+
+    .landing-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .index-link {
+        grid-template-columns: 88px 1fr;
+    }
+
+    .map-camera {
+        justify-content: center;
+        padding-right: 0;
+        align-items: flex-start;
+        padding-top: 52px;
+        transform-origin: 50% 35%;
+    }
+
+    .battle-map-svg {
+        height: 54vh;
+    }
+
+    .map-neatline {
+        inset: 6px;
+    }
+
+    .odometer-stamp {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        min-width: 0;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .odometer-row {
+        display: none;
+    }
+
+    .odometer-year {
+        font-size: 1.2rem;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .odometer-stops {
+        border-top: none;
+        padding-top: 0;
+        gap: 2px;
+    }
+
+    .stop-btn {
+        font-size: 11px;
+        padding: 4px 4px;
+    }
+
+    .story-column {
+        width: auto;
+        margin: 0 14px;
+        padding-top: 38vh;
+        padding-bottom: 110px;
+    }
+
+    .story-step {
+        min-height: 76vh;
+        padding: 36px 0;
+        align-items: flex-end;
+    }
+
+    .map-footer-bar {
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .legend-box {
+        display: none;
+    }
+
+    .attract-toggle {
+        margin-left: auto;
+        font-size: 11px;
+        padding: 7px 11px;
+    }
+
+    .dossier-body {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* ==================== PHẦN 3: PHÒNG CHỈ HUY 3D (THREE.JS WEBGL) ==================== */
+.command-room-section {
+    position: relative;
+    z-index: 45;
+    height: 240vh;
+}
+
+.room-sticky-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background-color: #12100D;
+}
+
+.command-room-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+}
+
+/* Lời dẫn POV phía trên (mờ dần khi camera tiến lại gần mặt bàn) */
+.room-pov-intro {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    text-align: center;
+    width: min(700px, 92vw);
+    pointer-events: none;
+    will-change: opacity, transform;
+}
+
+.room-pov-title {
+    font-family: var(--font-map);
+    font-size: clamp(1.65rem, 3vw, 2.55rem);
+    font-weight: 800;
+    color: var(--paper-slip);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+
+.room-pov-hint {
+    margin: 0;
+    font-size: 14px;
+    color: #D2C9B6;
+}
+
+/* Tooltip nổi theo chuột khi rê lên tập hồ sơ 3D */
+.folder-hover-tip {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    background-color: var(--paper-slip);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, -135%);
+    white-space: nowrap;
+}
+
+.folder-hover-tip[hidden] {
+    display: none;
+}
+
+/* Thanh đáy phòng chỉ huy: 5 nút chọn nhanh + nút tự trình chiếu */
+.room-bottom-bar {
+    position: absolute;
+    bottom: 22px;
+    left: 24px;
+    right: 24px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    pointer-events: none;
+}
+
+.room-quick-folders {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.quick-folder-btn {
+    background-color: rgba(239, 236, 225, 0.92);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 12px;
+    font-family: var(--font-map);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.quick-folder-btn:hover,
+.quick-folder-btn.is-active {
+    background-color: var(--red);
+    color: var(--paper-slip);
+    border-color: var(--red-dark);
+    transform: translateY(-1px);
+}
+
+.desk-autoflip-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(23, 20, 16, 0.88);
+    color: var(--paper-slip);
+    border: 1px solid rgba(239, 236, 225, 0.35);
+    padding: 8px 14px;
+    font-family: var(--font-map);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.desk-autoflip-btn:hover {
+    background-color: rgba(45, 38, 30, 0.95);
+    border-color: rgba(239, 236, 225, 0.65);
+}
+
+.desk-autoflip-btn[aria-pressed="true"] .attract-dot {
+    animation: blinkDot 1.6s ease-in-out infinite;
+}
+
+.desk-autoflip-btn[aria-pressed="false"] .attract-dot {
+    background-color: #9A9283;
+}
+
+/* ==================== OVERLAY TẬP HỒ SƠ MỞ NGANG (CHỈ HIỆN KHI BẤM) ==================== */
+.tactical-dossier-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(14, 12, 10, 0.85);
+}
+
+.tactical-dossier-overlay[hidden] {
+    display: none;
+}
+
+.tactical-overlay-wrap {
+    width: min(1020px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: spreadFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tactical-overlay-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tactical-overlay-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--paper-slip);
+}
+
+.icon-btn-light {
+    border-color: rgba(239, 236, 225, 0.55);
+    color: var(--paper-slip);
+    background-color: rgba(23, 20, 16, 0.75);
+}
+
+.icon-btn-light:hover {
+    background-color: var(--paper-slip);
+    color: var(--ink);
+}
+
+/* Tập hồ sơ mở ngang (2 trang đôi) */
+.open-dossier-spread {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    background-color: var(--paper-slip);
+    border: 2px solid var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+}
+
+.spread-page {
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+}
+
+.spread-diagram-page {
+    border-right: 1.5px solid var(--paper-edge);
+    background: linear-gradient(90deg, var(--paper-slip) 92%, #DFDACA 100%);
+}
+
+.spread-content-page {
+    background: linear-gradient(90deg, #E5E0D0 0%, var(--paper-slip) 6%);
+}
+
+.spread-page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--paper-edge);
+}
+
+.spread-code,
+.spread-theatre {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.spread-date {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--red-dark);
+    font-variant-numeric: tabular-nums;
+}
+
+.ink-stamp {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--red-dark);
+    border: 1.5px solid var(--red-dark);
+    padding: 3px 8px;
+    transform: rotate(-3deg);
+    animation: stampSlam 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes stampSlam {
+    0% { opacity: 0; transform: scale(1.6) rotate(-10deg); }
+    100% { opacity: 0.92; transform: scale(1) rotate(-3deg); }
+}
+
+.tactical-svg-host {
+    flex: 1;
+    min-height: 250px;
+    background-color: #E7E3D3;
+    border: 1px solid var(--paper-edge);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    margin-bottom: 12px;
+}
+
+.tactical-svg-host svg {
+    width: 100%;
+    height: 100%;
+    max-height: 265px;
+    display: block;
+}
+
+.ink-draw {
+    stroke-dasharray: 700;
+    stroke-dashoffset: 700;
+    animation: drawInk 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ink-draw-delay-1 { animation-delay: 0.25s; }
+.ink-draw-delay-2 { animation-delay: 0.5s; }
+.ink-draw-delay-3 { animation-delay: 0.75s; }
+
+@keyframes drawInk {
+    to { stroke-dashoffset: 0; }
+}
+
+.ink-fade {
+    opacity: 0;
+    animation: inkFadeIn 0.65s ease 0.55s forwards;
+}
+
+@keyframes inkFadeIn {
+    to { opacity: 1; }
+}
+
+.spread-caption {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+}
+
+.spread-title {
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 12px;
+}
+
+.spread-summary {
+    margin: 0 0 16px;
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.6;
+}
+
+.spread-metrics {
+    margin: 0 0 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.metric-cell {
+    background-color: #E4E0D0;
+    border: 1px solid var(--paper-edge);
+    padding: 10px 12px;
+}
+
+.metric-cell dt {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 3px;
+}
+
+.metric-cell dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--red-dark);
+}
+
+.spread-significance {
+    margin-top: auto;
+    padding: 12px 14px;
+    background-color: #E6E2D3;
+    border: 1px solid var(--paper-edge);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.5;
+}
+
+.spread-content-animate {
+    animation: spreadFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes spreadFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Chân trang cuối cùng dưới Phòng Chỉ Huy */
+.site-colophon {
+    position: relative;
+    z-index: 46;
+    background-color: var(--paper);
+    border-top: 2px solid var(--ink);
+    padding: 28px 24px;
+}
+
+.site-colophon-inner {
+    width: min(1160px, 100%);
+    margin: 0 auto;
+    font-size: 13.5px;
+    color: var(--ink);
+}
+
+/* Responsive Phòng Chỉ Huy 3D trên Mobile & Tablet */
+@media (max-width: 960px) {
+    .command-room-section {
+        height: 185vh;
+    }
+
+    .room-pov-intro {
+        top: 16px;
+    }
+
+    .room-bottom-bar {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        gap: 8px;
+    }
+
+    .room-quick-folders {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        padding-bottom: 4px;
+    }
+
+    .quick-folder-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 11.5px;
+        padding: 6px 10px;
+    }
+
+    .open-dossier-spread {
+        grid-template-columns: 1fr;
+    }
+
+    .spread-diagram-page {
+        border-right: none;
+        border-bottom: 1.5px solid var(--paper-edge);
+    }
+}

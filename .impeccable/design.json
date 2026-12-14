@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "world": "ban-do-hanh-quan",
+  "seed": "seed:a78d50b6e0190827",
+  "tokens": {
+    "colors": {
+      "paper": "#D8DBBF",
+      "paperSlip": "#EFECE1",
+      "paperEdge": "#B6B89D",
+      "sea": "#B8CBD6",
+      "seaLine": "#6E8FA3",
+      "contour": "#9A6B3F",
+      "ink": "#1E2420",
+      "inkMuted": "#454E45",
+      "red": "#C1272D",
+      "redDark": "#8F1B20"
+    },
+    "fonts": {
+      "map": "Archivo",
+      "serif": "Spectral"
+    }
+  }
+}
